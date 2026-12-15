@@ -1,41 +1,172 @@
 /* ============================================================
-   СЕМЕЙНАЯ ПОЧТА — стили
+   НОВОГОДНЯЯ ПОЧТА — стили
    ============================================================ */
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 :root {
-  --wood-1: #6b4423;
-  --wood-2: #83542e;
-  --wood-3: #5a3819;
-  --paper: #fdf6e3;
+  --night-1: #0a1830;
+  --night-2: #16305a;
+  --ice: #eaf3ff;
+  --ice-dim: rgba(234, 243, 255, 0.75);
+  --gold: #f0cf6e;
+  --red: #b03030;
+  --red-dark: #7d1f1f;
+  --green: #2e7d4f;
+  --green-dark: #1a4a2e;
+  --paper: #fff8e7;
   --ink: #3d2c1e;
-  --red: #c94f4f;
-  --gold: #d9a441;
-  --cream: #f7ead2;
 }
 
-html { scroll-behavior: smooth; }
+/* Скролла нет ни при каких условиях */
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
 
 body {
   font-family: "Georgia", "Times New Roman", serif;
-  color: var(--ink);
-  background: #2a1a0e;
+  color: var(--ice);
+  background: var(--night-1);
 }
 
-.scene { min-height: 100vh; min-height: 100svh; position: relative; }
+.scene {
+  height: 100vh;
+  height: 100svh;
+  position: relative;
+  overflow: hidden;
+  transition: opacity 0.55s ease;
+}
 
 [hidden] { display: none !important; }
+
+/* ============================================================
+   СНЕГ
+   ============================================================ */
+
+.snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 60;
+}
+
+.snowflake {
+  position: absolute;
+  top: -6%;
+  color: #fff;
+  animation: snow-fall linear infinite;
+  text-shadow: 0 0 4px rgba(255, 255, 255, 0.4);
+}
+
+@keyframes snow-fall {
+  0%   { transform: translateY(0) translateX(0) rotate(0deg); }
+  100% { transform: translateY(115vh) translateX(6vw) rotate(320deg); }
+}
+
+/* ============================================================
+   ЁЛКА С МИГАЮЩИМИ ШАРАМИ
+   ============================================================ */
+
+.tree {
+  position: absolute;
+  bottom: 4vh;
+  width: clamp(110px, 13vw, 190px);
+  aspect-ratio: 0.78;
+  pointer-events: none;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.5));
+}
+
+.tree--left  { left: 3vw; }
+.tree--right { right: 3vw; }
+
+.tree__layer {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(160deg, var(--green) 0%, var(--green-dark) 100%);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.tree__layer--1 { top: 24%; width: 56%; height: 34%; }
+.tree__layer--2 { top: 44%; width: 78%; height: 36%; }
+.tree__layer--3 { top: 62%; width: 100%; height: 38%; }
+
+.tree__trunk {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16%;
+  height: 9%;
+  background: linear-gradient(90deg, #6b4423, #4a2d13);
+  border-radius: 2px;
+}
+
+.tree__star {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 17%;
+  aspect-ratio: 1;
+  background: var(--gold);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  animation: star-glow 2.2s ease-in-out infinite alternate;
+}
+
+@keyframes star-glow {
+  from { filter: brightness(0.85); }
+  to   { filter: brightness(1.5) drop-shadow(0 0 10px rgba(240, 207, 110, 0.9)); }
+}
+
+.tree__ball {
+  position: absolute;
+  width: 9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    inset -1px -2px 3px rgba(0, 0, 0, 0.35),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.4);
+  animation: ball-twinkle 1.8s ease-in-out infinite alternate;
+}
+
+.tb1 { left: 50%; top: 35%; background: #e74c3c; }
+.tb2 { left: 32%; top: 54%; background: var(--gold); }
+.tb3 { left: 66%; top: 56%; background: #5dade2; }
+.tb4 { left: 24%; top: 74%; background: var(--gold); }
+.tb5 { left: 50%; top: 70%; background: #e74c3c; }
+.tb6 { left: 74%; top: 76%; background: #5dade2; }
+
+.tree__ball:nth-of-type(1) { animation-delay: 0s; }
+.tree__ball:nth-of-type(2) { animation-delay: 0.3s; }
+.tree__ball:nth-of-type(3) { animation-delay: 0.6s; }
+.tree__ball:nth-of-type(4) { animation-delay: 0.9s; }
+.tree__ball:nth-of-type(5) { animation-delay: 1.2s; }
+.tree__ball:nth-of-type(6) { animation-delay: 1.5s; }
+
+@keyframes ball-twinkle {
+  from { filter: brightness(0.65); }
+  to   {
+    filter: brightness(1.7);
+    box-shadow:
+      inset -1px -2px 3px rgba(0, 0, 0, 0.35),
+      inset 1px 1px 2px rgba(255, 255, 255, 0.4),
+      0 0 12px 4px rgba(255, 255, 255, 0.45);
+  }
+}
+
+@media (max-width: 560px) {
+  .tree { display: none; }
+}
 
 /* ============================================================
    СЦЕНА 1 — СТОЛ
    ============================================================ */
 
-.scene--table { overflow: hidden; }
-
 .table-surface {
-  min-height: 100vh;
-  min-height: 100svh;
+  height: 100%;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -44,35 +175,41 @@ body {
   gap: clamp(1.5rem, 5vh, 3.5rem);
   padding: clamp(1rem, 4vw, 3rem);
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 220, 160, 0.16), transparent 60%),
-    repeating-linear-gradient(90deg,
-      var(--wood-1) 0px, var(--wood-2) 6px,
-      var(--wood-1) 13px, var(--wood-3) 19px,
-      var(--wood-1) 26px),
-    var(--wood-1);
+    radial-gradient(ellipse at 50% 0%, rgba(150, 190, 255, 0.18), transparent 60%),
+    linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 55%, #1c3f70 100%);
   box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.55);
+}
+
+/* Снежный сугроб внизу сцены */
+.table-surface::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 16vh;
+  background: linear-gradient(to top, rgba(235, 245, 255, 0.85), rgba(235, 245, 255, 0) 100%);
+  pointer-events: none;
 }
 
 .vignette {
   position: absolute; inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
+    radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(0, 10, 30, 0.55) 100%);
 }
 
-.table-header { text-align: center; position: relative; }
+.table-header { text-align: center; position: relative; z-index: 2; }
 
 .table-title {
   font-size: clamp(1.8rem, 6vw, 3.4rem);
-  color: #ffe9c4;
-  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+  color: var(--gold);
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.6), 0 0 24px rgba(240, 207, 110, 0.35);
   letter-spacing: 0.04em;
   margin-bottom: 0.6em;
 }
 
 .table-subtitle {
   font-size: clamp(0.95rem, 2.5vw, 1.15rem);
-  color: rgba(255, 236, 200, 0.85);
+  color: var(--ice-dim);
   line-height: 1.5;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
 }
@@ -81,6 +218,7 @@ body {
 
 .envelope-buttons {
   position: relative;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -109,19 +247,19 @@ body {
   position: relative;
   width: clamp(150px, 34vw, 220px);
   aspect-ratio: 16 / 11;
-  background: linear-gradient(160deg, #fdf3d9 0%, #f1dfb4 100%);
+  background: linear-gradient(160deg, #c04444 0%, #8f2626 100%);
   border-radius: 6px;
   box-shadow:
     0 14px 28px rgba(0, 0, 0, 0.45),
     0 4px 8px rgba(0, 0, 0, 0.3),
-    inset 0 0 0 1px rgba(120, 80, 30, 0.25);
+    inset 0 0 0 1px rgba(255, 220, 160, 0.25);
 }
 
 .env-btn__flap {
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 55%;
-  background: linear-gradient(175deg, #f7e6bf 0%, #ecd49d 100%);
+  background: linear-gradient(175deg, #d15555 0%, #a03030 100%);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   border-radius: 6px 6px 0 0;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
@@ -132,14 +270,14 @@ body {
   top: 18%; left: 50%;
   transform: translate(-50%, 0);
   font-size: clamp(1.1rem, 3vw, 1.5rem);
-  color: var(--red);
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+  color: var(--gold);
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4));
 }
 
 .env-btn__label {
   font-size: clamp(1.05rem, 3vw, 1.35rem);
   font-weight: bold;
-  color: #ffe9c4;
+  color: var(--ice);
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
   text-align: center;
 }
@@ -147,13 +285,14 @@ body {
 .env-btn__hint {
   font-size: 0.85rem;
   font-style: italic;
-  color: rgba(255, 236, 200, 0.6);
+  color: rgba(234, 243, 255, 0.55);
 }
 
 .table-footer {
   position: relative;
+  z-index: 2;
   font-size: 0.9rem;
-  color: rgba(255, 236, 200, 0.55);
+  color: rgba(234, 243, 255, 0.55);
   font-style: italic;
 }
 
@@ -163,20 +302,17 @@ body {
 
 .scene--open {
   background:
-    radial-gradient(ellipse at 50% 30%, rgba(120, 70, 30, 0.35), transparent 60%),
-    #241207;
-  overflow: hidden;
-  min-height: 175vh; /* запас для пролистывания: запускает вскрытие */
+    radial-gradient(ellipse at 50% 30%, rgba(150, 190, 255, 0.14), transparent 60%),
+    linear-gradient(180deg, #081426 0%, #12294e 100%);
 }
 
 .open-stage {
-  position: sticky;
-  top: 0;
-  min-height: 100vh;
-  min-height: 100svh;
+  height: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 2rem;
   padding: clamp(1rem, 4vw, 3rem);
 }
 
@@ -185,31 +321,43 @@ body {
   width: min(88vw, 520px);
   aspect-ratio: 16 / 10.5;
   perspective: 900px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Тыл конверта */
 .envelope__back {
   position: absolute; inset: 0;
-  background: linear-gradient(160deg, #f4e3ba 0%, #e3c98f 100%);
+  background: linear-gradient(160deg, #a83232 0%, #7d1f1f 100%);
   border-radius: 8px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
 }
 
-/* Письмо внутри */
+/* Открытка внутри конверта */
 .envelope__letter {
   position: absolute;
   left: 4%; right: 4%;
   top: 6%; bottom: 6%;
-  background: var(--paper);
-  border-radius: 4px;
-  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.2);
-  overflow: hidden;
+  border-radius: 6px;
   transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1);
   z-index: 1;
+  perspective: 1200px;
 }
 
-.letter-inner {
+/* Двусторонняя открытка */
+.card {
+  position: relative;
+  width: 100%;
   height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.55, 0, 0.3, 1);
+}
+
+.card__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -217,24 +365,51 @@ body {
   gap: 0.5em;
   text-align: center;
   padding: 1em;
+  border-radius: 6px;
+}
+
+.card__face--front {
+  background: var(--paper);
+  border: 3px double #c9a86a;
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.2);
+  color: var(--ink);
+}
+
+.card__face--back {
+  background: linear-gradient(160deg, var(--green) 0%, var(--green-dark) 100%);
+  border: 3px double var(--gold);
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.2);
+  transform: rotateY(180deg);
+}
+
+.card-back-star {
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  color: var(--gold);
+  text-shadow: 0 0 12px rgba(240, 207, 110, 0.5);
+}
+
+.letter-deco {
+  font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+  color: var(--green);
+  letter-spacing: 0.3em;
 }
 
 .letter-greeting {
   font-size: clamp(1.1rem, 3.5vw, 1.5rem);
   font-weight: bold;
-  color: var(--ink);
+  color: var(--red);
 }
 
 .letter-text {
   font-size: clamp(0.85rem, 2.5vw, 1rem);
   line-height: 1.55;
-  color: #6b5744;
+  color: #5c4a35;
 }
 
 .letter-scroll-hint {
   margin-top: 0.4em;
   font-size: 0.85rem;
-  color: #b08d5e;
+  color: #a8863e;
   animation: bounce-hint 1.6s ease-in-out infinite;
 }
 
@@ -246,19 +421,32 @@ body {
 /* Карман конверта (передняя часть) */
 .envelope__pocket {
   position: absolute; inset: 0;
-  background: linear-gradient(170deg, #efd9a8 0%, #dfc084 100%);
+  background: linear-gradient(170deg, #b84040 0%, #8f2626 100%);
   border-radius: 8px;
   clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
-  box-shadow: inset 0 0 0 1px rgba(120, 80, 30, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(255, 220, 160, 0.3);
   z-index: 2;
 }
+
+/* Снежинки на кармане конверта */
+.envelope__pocket::before,
+.envelope__pocket::after {
+  content: "❄";
+  position: absolute;
+  color: rgba(255, 240, 220, 0.4);
+  font-size: clamp(1rem, 3vw, 1.5rem);
+  pointer-events: none;
+}
+
+.envelope__pocket::before { bottom: 8%; left: 10%; }
+.envelope__pocket::after  { bottom: 12%; right: 12%; }
 
 /* Крышка конверта */
 .envelope__flap {
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 62%;
-  background: linear-gradient(175deg, #f7e6bf 0%, #ecd49d 100%);
+  background: linear-gradient(175deg, #c94f4f 0%, #9c3030 100%);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   border-radius: 8px 8px 0 0;
   transform-origin: top center;
@@ -267,7 +455,7 @@ body {
   z-index: 3;
 }
 
-/* Сургучная печать */
+/* Сургучная печать — золотая, с сердцем */
 .envelope__wax-seal {
   position: absolute;
   top: 46%;
@@ -275,22 +463,44 @@ body {
   transform: translate(-50%, -50%);
   width: clamp(48px, 12vw, 72px);
   aspect-ratio: 1;
-  background: radial-gradient(circle at 35% 30%, #e06a6a, #a33c3c 60%, #822c2c);
+  background: radial-gradient(circle at 35% 30%, #f5df9a, #d9ae45 60%, #a8822a);
   border-radius: 50%;
   box-shadow:
     0 4px 10px rgba(0, 0, 0, 0.4),
-    inset 0 2px 4px rgba(255, 255, 255, 0.25),
+    inset 0 2px 4px rgba(255, 255, 255, 0.35),
     inset 0 -3px 6px rgba(0, 0, 0, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: clamp(1.2rem, 3vw, 1.7rem);
-  color: #ffd9d9;
+  color: var(--red-dark);
   z-index: 4;
   transition: transform 0.5s ease, opacity 0.4s ease;
 }
 
 .envelope__wax-seal::after { content: "❤"; }
+
+.open-hint {
+  font-size: 0.95rem;
+  color: var(--ice-dim);
+  font-style: italic;
+  animation: bounce-hint 1.8s ease-in-out infinite;
+}
+
+/* --- Выбор конверта на столе: всё остальное тает, выбранный летит в центр --- */
+
+.scene--table.is-taking .table-header,
+.scene--table.is-taking .table-footer,
+.scene--table.is-taking .tree,
+.scene--table.is-taking .env-btn:not(.is-taking) {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.env-btn.is-taking {
+  transition: transform 0.85s cubic-bezier(0.34, 1.2, 0.64, 1);
+  z-index: 5;
+}
 
 /* --- Состояния анимации вскрытия --- */
 
@@ -300,38 +510,45 @@ body {
   opacity: 0;
 }
 
+/* Подсказка меняет текст после вскрытия и скрывается при перевороте */
+.envelope.is-flipped ~ .open-hint { opacity: 0; transition: opacity 0.3s ease; }
+
 /* Крышка открыта */
 .envelope.is-open .envelope__flap {
   transform: rotateX(180deg);
 }
 
-/* Письмо выезжает */
+/* Открытка выезжает из конверта и остаётся по центру экрана */
 .envelope.is-open .envelope__letter {
-  transform: translateY(-46%);
+  z-index: 5;
+  animation: letter-out 1s cubic-bezier(0.34, 1.1, 0.64, 1) 0.35s forwards;
 }
 
-/* Письмо летит вверх, конверт улетает вниз-вправо */
-.envelope.is-flown .envelope__letter {
-  transform: translateY(-110%) scale(1.35);
+@keyframes letter-out {
+  0%   { transform: translateY(0); }
+  45%  { transform: translateY(-46%); }
+  100% { transform: translateY(-5%); }
+}
+
+/* Конверт растворяется, когда открытка его покинула */
+.envelope.is-open .envelope__back,
+.envelope.is-open .envelope__pocket,
+.envelope.is-open .envelope__flap,
+.envelope.is-open .envelope__wax-seal {
   opacity: 0;
-  transition:
-    transform 0.85s cubic-bezier(0.45, 0, 0.8, 0.6),
-    opacity 0.85s ease-in;
+  transition: opacity 0.55s ease 0.75s;
 }
 
-.envelope.is-flown .envelope__flap {
-  transition-delay: 0s;
+/* Клик 2: открытка переворачивается и зумится */
+.envelope.is-flipped .card {
+  transform: rotateY(180deg);
 }
 
-.envelope.is-flown .envelope__pocket,
-.envelope.is-flown .envelope__back,
-.envelope.is-flown .envelope__flap {
-  animation: envelope-fly 1.05s cubic-bezier(0.5, 0, 0.75, 0.5) forwards;
-}
-
-@keyframes envelope-fly {
-  0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
-  100% { transform: translate(45vw, 90vh) rotate(18deg); opacity: 0; }
+.envelope.is-flipped .envelope__letter {
+  animation: none; /* снимаем letter-out, иначе forwards не отпустит transform */
+  transform: translateY(-5%) scale(1.35);
+  transition: transform 0.9s cubic-bezier(0.34, 1.2, 0.64, 1);
+  z-index: 6;
 }
 
 /* ============================================================
@@ -340,13 +557,12 @@ body {
 
 .scene--ticket {
   background:
-    radial-gradient(ellipse at 50% 20%, rgba(120, 70, 30, 0.35), transparent 60%),
-    #241207;
+    radial-gradient(ellipse at 50% 20%, rgba(150, 190, 255, 0.14), transparent 60%),
+    linear-gradient(180deg, #081426 0%, #12294e 100%);
 }
 
 .ticket-stage {
-  min-height: 100vh;
-  min-height: 100svh;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -357,11 +573,11 @@ body {
 
 .ticket {
   width: min(92vw, 560px);
-  background: linear-gradient(170deg, #fff8e6 0%, #f5e9c8 100%);
+  background: linear-gradient(170deg, #fffdf2 0%, #f7efd2 100%);
   border-radius: 14px;
   box-shadow:
     0 24px 60px rgba(0, 0, 0, 0.55),
-    inset 0 0 0 1px rgba(120, 80, 30, 0.2);
+    inset 0 0 0 1px rgba(160, 120, 40, 0.25);
   overflow: hidden;
   animation: ticket-in 0.8s cubic-bezier(0.34, 1.4, 0.64, 1);
 }
@@ -377,8 +593,8 @@ body {
   align-items: center;
   gap: 1rem;
   padding: 0.9rem 1.4rem;
-  background: linear-gradient(90deg, #a33c3c, #c94f4f);
-  color: #ffe9c4;
+  background: linear-gradient(90deg, var(--green-dark), var(--green));
+  color: var(--gold);
   font-weight: bold;
   letter-spacing: 0.06em;
 }
@@ -389,12 +605,28 @@ body {
 .ticket__body {
   padding: clamp(1.2rem, 4vw, 2rem);
   text-align: center;
+  position: relative;
 }
+
+/* Ёлочные веточки по углам билета */
+.ticket__body::before,
+.ticket__body::after {
+  content: "❄";
+  position: absolute;
+  top: 0.6rem;
+  font-size: 1.1rem;
+  color: #9fc3e8;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.ticket__body::before { left: 0.8rem; }
+.ticket__body::after  { right: 0.8rem; }
 
 .ticket__dedication {
   font-size: clamp(1.15rem, 3.5vw, 1.5rem);
   font-weight: bold;
-  color: var(--ink);
+  color: var(--green-dark);
   margin-bottom: 1.2rem;
 }
 
@@ -402,7 +634,7 @@ body {
   font-size: 0.9rem;
   text-transform: uppercase;
   letter-spacing: 0.15em;
-  color: #a33c3c;
+  color: var(--red);
   font-weight: bold;
   margin-bottom: 0.7rem;
 }
@@ -431,11 +663,11 @@ body {
   padding: 1rem;
   font-size: clamp(1.1rem, 3.5vw, 1.45rem);
   font-weight: bold;
-  color: #a33c3c;
+  color: var(--red);
   line-height: 1.4;
 }
 
-/* Появление приза после стирания */
+/* Появление приза после полного стирания */
 .ticket__prize.is-revealed {
   animation: prize-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -510,12 +742,12 @@ body {
 
 .btn--ghost {
   background: transparent;
-  color: #ffe9c4;
-  border: 2px solid rgba(255, 233, 196, 0.5);
+  color: var(--ice);
+  border: 2px solid rgba(234, 243, 255, 0.5);
 }
 
 .btn--ghost:hover {
-  background: rgba(255, 233, 196, 0.12);
+  background: rgba(234, 243, 255, 0.12);
   transform: translateY(-2px);
 }
 
@@ -524,4 +756,35 @@ body {
 @media (max-width: 640px) {
   .envelope-buttons { gap: 1.8rem; }
   .ticket__footer { flex-direction: column; text-align: center; gap: 0.3rem; }
+}
+
+/* ============================================================
+   КОНФЕТИ
+   ============================================================ */
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 70;
+}
+
+.confetti__piece {
+  position: absolute;
+  border-radius: 2px;
+  opacity: 0;
+}
+
+.confetti__piece--left  { animation: confetti-from-left ease-out forwards; }
+.confetti__piece--right { animation: confetti-from-right ease-out forwards; }
+
+@keyframes confetti-from-left {
+  0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(65vw, 45vh) rotate(720deg); opacity: 0; }
+}
+
+@keyframes confetti-from-right {
+  0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(-65vw, 45vh) rotate(-720deg); opacity: 0; }
 }

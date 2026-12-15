@@ -3,10 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Секретные конверты</title>
+<title>Новогодняя почта</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+<div class="snow" id="snow" aria-hidden="true"></div>
 
 <!-- ================= СЦЕНА 1: СТОЛ ================= -->
 <section id="scene-table" class="scene scene--table">
@@ -14,9 +16,37 @@
   <div class="table-surface">
     <div class="vignette"></div>
 
+    <div class="tree tree--left" aria-hidden="true">
+      <span class="tree__star"></span>
+      <span class="tree__layer tree__layer--1"></span>
+      <span class="tree__layer tree__layer--2"></span>
+      <span class="tree__layer tree__layer--3"></span>
+      <span class="tree__trunk"></span>
+      <i class="tree__ball tb1"></i>
+      <i class="tree__ball tb2"></i>
+      <i class="tree__ball tb3"></i>
+      <i class="tree__ball tb4"></i>
+      <i class="tree__ball tb5"></i>
+      <i class="tree__ball tb6"></i>
+    </div>
+
+    <div class="tree tree--right" aria-hidden="true">
+      <span class="tree__star"></span>
+      <span class="tree__layer tree__layer--1"></span>
+      <span class="tree__layer tree__layer--2"></span>
+      <span class="tree__layer tree__layer--3"></span>
+      <span class="tree__trunk"></span>
+      <i class="tree__ball tb1"></i>
+      <i class="tree__ball tb2"></i>
+      <i class="tree__ball tb3"></i>
+      <i class="tree__ball tb4"></i>
+      <i class="tree__ball tb5"></i>
+      <i class="tree__ball tb6"></i>
+    </div>
+
     <header class="table-header">
-      <h1 class="table-title">Семейная почта</h1>
-      <p class="table-subtitle">На столе лежат два конверта.<br>Каждый адресован своим получателям.</p>
+      <h1 class="table-title">Новогодняя почта</h1>
+      <p class="table-subtitle">На заснеженном столе лежат два конверта<br>Каждый адресован своим получателям</p>
     </header>
 
     <div class="envelope-buttons">
@@ -51,16 +81,25 @@
     <div class="envelope" id="envelope">
       <div class="envelope__back"></div>
       <div class="envelope__letter" id="letter">
-        <div class="letter-inner">
-          <p class="letter-greeting" id="letterGreeting">Дорогие мама и папа!</p>
-          <p class="letter-text">Внутри — лотерейный билет для вас.<br>Листайте вниз, чтобы вскрыть конверт.</p>
-          <span class="letter-scroll-hint">⌄ листайте вниз ⌄</span>
+        <div class="card">
+          <div class="card__face card__face--front">
+            <span class="letter-deco" aria-hidden="true">❄ 🎄 ❄</span>
+            <p class="letter-greeting" id="letterGreeting">Дорогие мама и папа!</p>
+            <p class="letter-text">Внутри — новогодний лотерейный билет для вас</p>
+            <span class="letter-scroll-hint">✦ нажмите на открытку, чтобы перевернуть ✦</span>
+          </div>
+          <div class="card__face card__face--back">
+            <span class="card-back-star" aria-hidden="true">❄</span>
+            <span class="letter-deco" aria-hidden="true">🎄 ✨ 🎄</span>
+          </div>
         </div>
       </div>
       <div class="envelope__pocket"></div>
       <div class="envelope__flap"></div>
       <div class="envelope__wax-seal"></div>
     </div>
+
+    <p class="open-hint" id="openHint">Нажмите на конверт, чтобы вскрыть его</p>
   </div>
 
 </section>
@@ -71,7 +110,7 @@
   <div class="ticket-stage">
     <div class="ticket" id="ticket">
       <div class="ticket__header">
-        <span class="ticket__brand">❤ СЕМЕЙНАЯ ЛОТЕРЕЯ</span>
+        <span class="ticket__brand">❄ НОВОГОДНЯЯ ЛОТЕРЕЯ</span>
         <span class="ticket__number" id="ticketNumber">БИЛЕТ № 001</span>
       </div>
 
@@ -81,12 +120,12 @@
 
         <!-- Стираемая полоска -->
         <div class="ticket__scratch-wrap">
-          <div class="ticket__prize" id="prize">Взаимная, крепкая и настоящая любовь</div>
+          <div class="ticket__prize" id="prize">Вы станете<br>бабушкой и дедушкой 👶🍼</div>
           <canvas id="scratch" class="scratch-canvas"></canvas>
           <div class="scratch-hint" id="scratchHint">Потрите пальцем или мышкой, чтобы стереть полоску</div>
         </div>
 
-        <p class="ticket__note">Победитель определяется ежедневным розыгрышем<br>на всю жизнь. Обмену и возврату не подлежит.</p>
+        <p class="ticket__note">Победитель определяется новогодним розыгрышем на всю жизнь<br>Обмену и возврату не подлежит</p>
       </div>
 
       <div class="ticket__footer">

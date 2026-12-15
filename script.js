@@ -1,5 +1,5 @@
 /* ============================================================
-   СЕМЕЙНАЯ ПОЧТА — логика
+   НОВОГОДНЯЯ ПОЧТА — логика
    ============================================================ */
 
 (function () {
@@ -11,18 +11,22 @@
     parents: {
       greeting: "Дорогие мама и папа!",
       dedication: "Для мамы и папы",
-      prize: "Взаимная, крепкая и настоящая любовь",
+      prize: "Вы станете<br>бабушкой и дедушкой 👶🍼",
       signature: "С любовью, ваши дети",
       number: "БИЛЕТ № 07-01"
     },
     grandparents: {
       greeting: "Дорогие бабушка и дедушка!",
       dedication: "Для бабушки и дедушки",
-      prize: "Бесконечная нежность и наша благодарность",
+      prize: "Вы станете прабабушкой и прадедушкой 👶🍼✨",
       signature: "С любовью, ваши внуки",
       number: "БИЛЕТ № 07-02"
     }
   };
+
+  /* Доля стёртой поверхности, при которой полоска открывается целиком.
+     Меньше — покажется и при частичном стирании. */
+  var FULL_REVEAL_THRESHOLD = 0.9;
 
   /* ---------- Элементы ---------- */
 
@@ -43,8 +47,10 @@
   var btnBack = document.getElementById("btnBack");
 
   var currentFamily = null;
-  var session = 0;        // защита от «прострелов» таймеров после смены сцены
-  var openPlayed = false; // анимация вскрытия уже запущена
+  var session = 0;   // защита от «прострелов» таймеров после смены сцены
+  var openState = 0; // 0 — конверт закрыт, 1 — открытка выехала, 2 — открытка перевернута
+
+  var openHint = document.getElementById("openHint");
 
   var scratch = null;     // текущее состояние стирашки (пересоздаётся на каждый билет)
 
@@ -55,78 +61,125 @@
   function showScene(scene) {
     [sceneTable, sceneOpen, sceneTicket].forEach(function (s) { s.hidden = true; });
     scene.hidden = false;
-    window.scrollTo(0, 0);
   }
+
+  var tableBusy = false; // идёт анимация «взятия» конверта со стола
 
   document.querySelectorAll(".env-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
+      if (tableBusy) return;
+      tableBusy = true;
       session++;
-      currentFamily = FAMILIES[btn.dataset.family];
-      openPlayed = false;
-      setupEnvelope();
-      showScene(sceneOpen);
+      var family = FAMILIES[btn.dataset.family];
+      takeEnvelope(btn, function () {
+        tableBusy = false;
+        currentFamily = family;
+        openState = 0;
+        setupEnvelope();
+        showScene(sceneOpen);
+      });
     });
   });
+
+  /* Выбранный конверт летит в центр экрана и увеличивается,
+     остальное наполнение стола растворяется */
+  function takeEnvelope(btn, done) {
+    var r = btn.getBoundingClientRect();
+    var dx = window.innerWidth / 2 - (r.left + r.width / 2);
+    var dy = window.innerHeight / 2 - (r.top + r.height / 2);
+
+    sceneTable.classList.add("is-taking");
+    btn.classList.add("is-taking");
+    btn.style.transform = "translate(" + dx + "px, " + dy + "px) scale(1.5)";
+
+    setTimeout(done, 950);
+  }
+
+  function resetTable() {
+    sceneTable.classList.remove("is-taking");
+    document.querySelectorAll(".env-btn").forEach(function (b) {
+      b.classList.remove("is-taking");
+      b.style.transform = "";
+    });
+  }
 
   btnBack.addEventListener("click", function () {
     session++;
     currentFamily = null;
+    resetTable();
     showScene(sceneTable);
   });
 
   /* ============================================================
-     СЦЕНА 2: КОНВЕРТ + ВСКРЫТИЕ ПРИ ПРОЛИСТЫВАНИИ
+     СЦЕНА 2: КОНВЕРТ + ВСКРЫТИЕ ПО КЛИКУ
      ============================================================ */
 
   function setupEnvelope() {
-    envelope.classList.remove("is-cracked", "is-open", "is-flown");
+    envelope.classList.remove("is-cracked", "is-open", "is-flipped");
     letterGreeting.textContent = currentFamily.greeting;
-    // Запас высоты для пролистывания задан в CSS (.scene--open { min-height: 175vh }),
-    // конверт «прилип» к экрану (.open-stage { position: sticky })
+    openHint.style.opacity = "";
   }
 
-  window.addEventListener("scroll", throttle(onScroll, 80));
-
-  function onScroll() {
-    if (sceneOpen.hidden || !currentFamily || openPlayed) return;
-    var rect = sceneOpen.getBoundingClientRect();
-    if (-rect.top > 30) playOpenAnimation();
-  }
+  envelope.addEventListener("click", function () {
+    if (sceneOpen.hidden || !currentFamily) return;
+    if (openState === 0) playOpenAnimation();
+    else if (openState === 1) playFlipAnimation();
+  });
 
   function playOpenAnimation() {
-    openPlayed = true;
+    openState = 1;
     var token = session;
 
     envelope.classList.add("is-cracked"); // печать треснула
 
     setTimeout(function () {
       if (token !== session) return;
-      envelope.classList.add("is-open");  // крышка открылась, письмо выехало
+      envelope.classList.add("is-open");  // крышка открылась, открытка выехала
+      openHint.textContent = "Нажмите на открытку, чтобы перевернуть её";
     }, 450);
+  }
 
-    setTimeout(function () {
-      if (token !== session) return;
-      envelope.classList.add("is-flown"); // конверт с письмом улетают
-    }, 1600);
+  function playFlipAnimation() {
+    openState = 2;
+    var token = session;
 
+    envelope.classList.add("is-flipped"); // открытка переворачивается...
+    openHint.style.opacity = "0";
+
+    // ...а билет плавно проявляется поверх, пока идёт переворот
     setTimeout(function () {
       if (token !== session) return;
       showTicket();
-    }, 2350);
+    }, 350);
   }
 
   /* ============================================================
      СЦЕНА 3: БИЛЕТ СО СТИРАЕМОЙ ПОЛОСКОЙ
      ============================================================ */
 
+  /* Билет проявляется поверх сцены с открыткой, пока та переворачивается */
   function showTicket() {
     ticketDedication.textContent = currentFamily.dedication;
     ticketNumber.textContent = currentFamily.number;
     ticketSignature.textContent = currentFamily.signature;
-    prizeEl.textContent = currentFamily.prize;
+    prizeEl.innerHTML = currentFamily.prize; // в тексте приза бывает <br>
     prizeEl.classList.remove("is-revealed");
 
-    showScene(sceneTicket);
+    sceneTicket.hidden = false;
+    sceneTicket.style.opacity = "0";
+
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        sceneTicket.style.opacity = "1";
+      });
+    });
+
+    // Когда переход завершён, убираем сцену вскрытия и сбрасываем прозрачность
+    setTimeout(function () {
+      if (openState !== 2) return;
+      sceneOpen.hidden = true;
+      sceneTicket.style.opacity = "";
+    }, 900);
 
     // Ждём отрисовки сцены, затем готовим свежую стирашку
     requestAnimationFrame(function () {
@@ -145,7 +198,6 @@
     scratch = {
       ctx: ctx,
       wrap: wrap,
-      scale: 1,
       finished: false,
       dragging: false,
       lastX: null,
@@ -165,8 +217,9 @@
 
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
-    scratch.scale = dpr;
 
+    // Все дальнейшие координаты — в CSS-пикселях: transform
+    // масштабирует их во внутренние пиксели холста.
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = "source-over";
 
@@ -202,24 +255,23 @@
 
   function scratchAt(x, y) {
     var ctx = scratch.ctx;
-    var s = scratch.scale;
-    var cx = x * s;
-    var cy = y * s;
 
+    // Координаты уже в CSS-пикселях (см. setTransform в paintCover) —
+    // умножать на devicePixelRatio здесь нельзя, иначе будет сдвиг.
     ctx.globalCompositeOperation = "destination-out";
 
     if (scratch.lastX !== null) {
       ctx.beginPath();
-      ctx.lineWidth = 48 * s;
+      ctx.lineWidth = 48;
       ctx.lineCap = "round";
-      ctx.moveTo(scratch.lastX * s, scratch.lastY * s);
-      ctx.lineTo(cx, cy);
+      ctx.moveTo(scratch.lastX, scratch.lastY);
+      ctx.lineTo(x, y);
       ctx.strokeStyle = "#000";
       ctx.stroke();
     }
 
     ctx.beginPath();
-    ctx.arc(cx, cy, 24 * s, 0, Math.PI * 2);
+    ctx.arc(x, y, 24, 0, Math.PI * 2);
     ctx.fill();
 
     scratch.lastX = x;
@@ -229,7 +281,7 @@
     if (scratch.strokes === 1) scratchHint.classList.add("is-hidden");
     scratch.strokes++;
 
-    if (scratch.strokes % 8 === 0) checkProgress();
+    if (scratch.strokes % 6 === 0) checkProgress();
   }
 
   function checkProgress() {
@@ -244,19 +296,46 @@
 
     var clear = 0;
     var total = 0;
-    var step = 16; // выборка каждого 4-го пикселя
+    var step = 8; // выборка каждого 2-го пикселя
     for (var i = 3; i < data.length; i += 4 * step) {
       total++;
       if (data[i] < 16) clear++;
     }
 
-    if (total > 0 && clear / total > 0.55) {
+    // Полоска открывается целиком только при почти полном стирании
+    if (total > 0 && clear / total >= FULL_REVEAL_THRESHOLD) {
       scratch.finished = true;
       ctx.globalCompositeOperation = "destination-out";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       scratchHint.classList.add("is-hidden");
       prizeEl.classList.add("is-revealed");
+      throwConfetti();
     }
+  }
+
+  /* ---------- Конфети при полном стирании ---------- */
+
+  function throwConfetti() {
+    var COLORS = ["#e74c3c", "#f0cf6e", "#2e7d4f", "#5dade2", "#c94f7c", "#fff8e7"];
+    var container = document.createElement("div");
+    container.className = "confetti";
+    document.body.appendChild(container);
+
+    for (var i = 0; i < 60; i++) {
+      var piece = document.createElement("i");
+      var fromLeft = i % 2 === 0;
+      piece.className = "confetti__piece " + (fromLeft ? "confetti__piece--left" : "confetti__piece--right");
+      piece.style.left = fromLeft ? "0" : "100%";
+      piece.style.top = (5 + Math.random() * 60) + "vh";
+      piece.style.background = COLORS[i % COLORS.length];
+      piece.style.width = (6 + Math.random() * 7) + "px";
+      piece.style.height = (9 + Math.random() * 8) + "px";
+      piece.style.animationDuration = (1.5 + Math.random() * 1.5) + "s";
+      piece.style.animationDelay = (Math.random() * 0.4) + "s";
+      container.appendChild(piece);
+    }
+
+    setTimeout(function () { container.remove(); }, 4000);
   }
 
   /* ---------- События стирашки (вешаются один раз) ---------- */
@@ -328,16 +407,24 @@
     resizeTimer = setTimeout(paintCover, 200);
   });
 
-  /* ---------- Утилита ---------- */
+  /* ============================================================
+     СНЕГ
+     ============================================================ */
 
-  function throttle(fn, ms) {
-    var t = 0;
-    return function () {
-      var now = Date.now();
-      if (now - t >= ms) {
-        t = now;
-        fn.apply(this, arguments);
-      }
-    };
-  }
+  (function makeSnow() {
+    var snow = document.getElementById("snow");
+    if (!snow) return;
+    var COUNT = 40;
+    for (var i = 0; i < COUNT; i++) {
+      var flake = document.createElement("span");
+      flake.className = "snowflake";
+      flake.textContent = "❄";
+      flake.style.left = (Math.random() * 100) + "%";
+      flake.style.fontSize = (9 + Math.random() * 16) + "px";
+      flake.style.opacity = (0.35 + Math.random() * 0.55).toFixed(2);
+      flake.style.animationDuration = (7 + Math.random() * 9) + "s";
+      flake.style.animationDelay = (-Math.random() * 16) + "s";
+      snow.appendChild(flake);
+    }
+  })();
 })();
