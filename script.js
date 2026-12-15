@@ -32,7 +32,6 @@
 
   var sceneTable = document.getElementById("scene-table");
   var sceneOpen = document.getElementById("scene-open");
-  var sceneTicket = document.getElementById("scene-ticket");
 
   var envelope = document.getElementById("envelope");
   var letterGreeting = document.getElementById("letterGreeting");
@@ -59,7 +58,7 @@
      ============================================================ */
 
   function showScene(scene) {
-    [sceneTable, sceneOpen, sceneTicket].forEach(function (s) { s.hidden = true; });
+    [sceneTable, sceneOpen].forEach(function (s) { s.hidden = true; });
     scene.hidden = false;
   }
 
@@ -103,9 +102,14 @@
     });
   }
 
-  btnBack.addEventListener("click", function () {
+  btnBack.addEventListener("click", function (e) {
+    e.stopPropagation(); // клик по кнопке не должен переворачивать открытку обратно
     session++;
     currentFamily = null;
+    openState = 0;
+    scratch = null;
+    envelope.classList.remove("is-cracked", "is-open", "is-flipped");
+    openHint.style.opacity = "";
     resetTable();
     showScene(sceneTable);
   });
@@ -117,7 +121,17 @@
   function setupEnvelope() {
     envelope.classList.remove("is-cracked", "is-open", "is-flipped");
     letterGreeting.textContent = currentFamily.greeting;
+    openHint.textContent = "Нажмите на конверт, чтобы вскрыть его";
     openHint.style.opacity = "";
+    fillTicket();
+  }
+
+  function fillTicket() {
+    ticketDedication.textContent = currentFamily.dedication;
+    ticketNumber.textContent = currentFamily.number;
+    ticketSignature.textContent = currentFamily.signature;
+    prizeEl.innerHTML = currentFamily.prize; // в тексте приза бывает <br>
+    prizeEl.classList.remove("is-revealed");
   }
 
   envelope.addEventListener("click", function () {
@@ -143,50 +157,15 @@
     openState = 2;
     var token = session;
 
-    envelope.classList.add("is-flipped"); // открытка переворачивается...
+    envelope.classList.add("is-flipped"); // открытка разворачивается билетом к зрителю
     openHint.style.opacity = "0";
 
-    // ...а билет плавно проявляется поверх, пока идёт переворот
+    // Полоску готовим после того, как открытка доросла до полного размера:
+    // canvas отмеряется по фактическим габаритам
     setTimeout(function () {
       if (token !== session) return;
-      showTicket();
-    }, 350);
-  }
-
-  /* ============================================================
-     СЦЕНА 3: БИЛЕТ СО СТИРАЕМОЙ ПОЛОСКОЙ
-     ============================================================ */
-
-  /* Билет проявляется поверх сцены с открыткой, пока та переворачивается */
-  function showTicket() {
-    ticketDedication.textContent = currentFamily.dedication;
-    ticketNumber.textContent = currentFamily.number;
-    ticketSignature.textContent = currentFamily.signature;
-    prizeEl.innerHTML = currentFamily.prize; // в тексте приза бывает <br>
-    prizeEl.classList.remove("is-revealed");
-
-    sceneTicket.hidden = false;
-    sceneTicket.style.opacity = "0";
-
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () {
-        sceneTicket.style.opacity = "1";
-      });
-    });
-
-    // Когда переход завершён, убираем сцену вскрытия и сбрасываем прозрачность
-    setTimeout(function () {
-      if (openState !== 2) return;
-      sceneOpen.hidden = true;
-      sceneTicket.style.opacity = "";
-    }, 900);
-
-    // Ждём отрисовки сцены, затем готовим свежую стирашку
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () {
-        initScratch();
-      });
-    });
+      initScratch();
+    }, 1000);
   }
 
   /* ---------- Стираемая полоска ---------- */

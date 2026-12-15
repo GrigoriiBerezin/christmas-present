@@ -89,8 +89,31 @@
             <span class="letter-scroll-hint">✦ нажмите на открытку, чтобы перевернуть ✦</span>
           </div>
           <div class="card__face card__face--back">
-            <span class="card-back-star" aria-hidden="true">❄</span>
-            <span class="letter-deco" aria-hidden="true">🎄 ✨ 🎄</span>
+            <div class="ticket">
+              <div class="ticket__header">
+                <span class="ticket__brand">❄ НОВОГОДНЯЯ ЛОТЕРЕЯ</span>
+                <span class="ticket__number" id="ticketNumber">БИЛЕТ № 07-01</span>
+              </div>
+
+              <div class="ticket__body">
+                <p class="ticket__dedication" id="ticketDedication">Для мамы и папы</p>
+                <p class="ticket__prize-title">Ваш выигрыш</p>
+
+                <!-- Стираемая полоска -->
+                <div class="ticket__scratch-wrap">
+                  <div class="ticket__prize" id="prize">Вы станете<br>бабушкой и дедушкой 👶🍼</div>
+                  <canvas id="scratch" class="scratch-canvas"></canvas>
+                  <div class="scratch-hint" id="scratchHint">Потрите пальцем или мышкой, чтобы стереть полоску</div>
+                </div>
+
+                <p class="ticket__note">Победитель определяется новогодним розыгрышем на всю жизнь<br>Обмену и возврату не подлежит</p>
+              </div>
+
+              <div class="ticket__footer">
+                <span id="ticketSignature">С любовью, ваши дети</span>
+                <button class="ticket__back-btn" id="btnBack">← К столу</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -100,43 +123,6 @@
     </div>
 
     <p class="open-hint" id="openHint">Нажмите на конверт, чтобы вскрыть его</p>
-  </div>
-
-</section>
-
-<!-- ========= СЦЕНА 3: БИЛЕТ СО СТИРАЕЛЬНОЙ ПОЛОСКОЙ ========= -->
-<section id="scene-ticket" class="scene scene--ticket" hidden>
-
-  <div class="ticket-stage">
-    <div class="ticket" id="ticket">
-      <div class="ticket__header">
-        <span class="ticket__brand">❄ НОВОГОДНЯЯ ЛОТЕРЕЯ</span>
-        <span class="ticket__number" id="ticketNumber">БИЛЕТ № 001</span>
-      </div>
-
-      <div class="ticket__body">
-        <p class="ticket__dedication" id="ticketDedication">Для мамы и папы</p>
-        <p class="ticket__prize-title">Ваш выигрыш</p>
-
-        <!-- Стираемая полоска -->
-        <div class="ticket__scratch-wrap">
-          <div class="ticket__prize" id="prize">Вы станете<br>бабушкой и дедушкой 👶🍼</div>
-          <canvas id="scratch" class="scratch-canvas"></canvas>
-          <div class="scratch-hint" id="scratchHint">Потрите пальцем или мышкой, чтобы стереть полоску</div>
-        </div>
-
-        <p class="ticket__note">Победитель определяется новогодним розыгрышем на всю жизнь<br>Обмену и возврату не подлежит</p>
-      </div>
-
-      <div class="ticket__footer">
-        <span id="ticketSignature">С любовью, ваши дети</span>
-        <span class="ticket__date">Бессрочно</span>
-      </div>
-    </div>
-
-    <div class="ticket-actions">
-      <button class="btn btn--ghost" id="btnBack">← Вернуться к столу</button>
-    </div>
   </div>
 
 </section>
