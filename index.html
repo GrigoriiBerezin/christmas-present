@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Секретные конверты</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================= СЦЕНА 1: СТОЛ ================= -->
+<section id="scene-table" class="scene scene--table">
+
+  <div class="table-surface">
+    <div class="vignette"></div>
+
+    <header class="table-header">
+      <h1 class="table-title">Семейная почта</h1>
+      <p class="table-subtitle">На столе лежат два конверта.<br>Каждый адресован своим получателям.</p>
+    </header>
+
+    <div class="envelope-buttons">
+      <button class="env-btn" data-family="parents">
+        <span class="env-btn__envelope" aria-hidden="true">
+          <span class="env-btn__flap"></span>
+          <span class="env-btn__heart">❤</span>
+        </span>
+        <span class="env-btn__label">Для мамы с папой</span>
+        <span class="env-btn__hint">открыть конверт</span>
+      </button>
+
+      <button class="env-btn" data-family="grandparents">
+        <span class="env-btn__envelope" aria-hidden="true">
+          <span class="env-btn__flap"></span>
+          <span class="env-btn__heart">❤</span>
+        </span>
+        <span class="env-btn__label">Для бабушки с дедушкой</span>
+        <span class="env-btn__hint">открыть конверт</span>
+      </button>
+    </div>
+
+    <p class="table-footer">Нажмите на конверт, чтобы взять его в руки</p>
+  </div>
+
+</section>
+
+<!-- ============ СЦЕНА 2: ВСКРЫТИЕ КОНВЕРТА ============ -->
+<section id="scene-open" class="scene scene--open" hidden>
+
+  <div class="open-stage">
+    <div class="envelope" id="envelope">
+      <div class="envelope__back"></div>
+      <div class="envelope__letter" id="letter">
+        <div class="letter-inner">
+          <p class="letter-greeting" id="letterGreeting">Дорогие мама и папа!</p>
+          <p class="letter-text">Внутри — лотерейный билет для вас.<br>Листайте вниз, чтобы вскрыть конверт.</p>
+          <span class="letter-scroll-hint">⌄ листайте вниз ⌄</span>
+        </div>
+      </div>
+      <div class="envelope__pocket"></div>
+      <div class="envelope__flap"></div>
+      <div class="envelope__wax-seal"></div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ========= СЦЕНА 3: БИЛЕТ СО СТИРАЕЛЬНОЙ ПОЛОСКОЙ ========= -->
+<section id="scene-ticket" class="scene scene--ticket" hidden>
+
+  <div class="ticket-stage">
+    <div class="ticket" id="ticket">
+      <div class="ticket__header">
+        <span class="ticket__brand">❤ СЕМЕЙНАЯ ЛОТЕРЕЯ</span>
+        <span class="ticket__number" id="ticketNumber">БИЛЕТ № 001</span>
+      </div>
+
+      <div class="ticket__body">
+        <p class="ticket__dedication" id="ticketDedication">Для мамы и папы</p>
+        <p class="ticket__prize-title">Ваш выигрыш</p>
+
+        <!-- Стираемая полоска -->
+        <div class="ticket__scratch-wrap">
+          <div class="ticket__prize" id="prize">Взаимная, крепкая и настоящая любовь</div>
+          <canvas id="scratch" class="scratch-canvas"></canvas>
+          <div class="scratch-hint" id="scratchHint">Потрите пальцем или мышкой, чтобы стереть полоску</div>
+        </div>
+
+        <p class="ticket__note">Победитель определяется ежедневным розыгрышем<br>на всю жизнь. Обмену и возврату не подлежит.</p>
+      </div>
+
+      <div class="ticket__footer">
+        <span id="ticketSignature">С любовью, ваши дети</span>
+        <span class="ticket__date">Бессрочно</span>
+      </div>
+    </div>
+
+    <div class="ticket-actions">
+      <button class="btn btn--ghost" id="btnBack">← Вернуться к столу</button>
+    </div>
+  </div>
+
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,527 @@
+/* ============================================================
+   СЕМЕЙНАЯ ПОЧТА — стили
+   ============================================================ */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --wood-1: #6b4423;
+  --wood-2: #83542e;
+  --wood-3: #5a3819;
+  --paper: #fdf6e3;
+  --ink: #3d2c1e;
+  --red: #c94f4f;
+  --gold: #d9a441;
+  --cream: #f7ead2;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: "Georgia", "Times New Roman", serif;
+  color: var(--ink);
+  background: #2a1a0e;
+}
+
+.scene { min-height: 100vh; min-height: 100svh; position: relative; }
+
+[hidden] { display: none !important; }
+
+/* ============================================================
+   СЦЕНА 1 — СТОЛ
+   ============================================================ */
+
+.scene--table { overflow: hidden; }
+
+.table-surface {
+  min-height: 100vh;
+  min-height: 100svh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.5rem, 5vh, 3.5rem);
+  padding: clamp(1rem, 4vw, 3rem);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 220, 160, 0.16), transparent 60%),
+    repeating-linear-gradient(90deg,
+      var(--wood-1) 0px, var(--wood-2) 6px,
+      var(--wood-1) 13px, var(--wood-3) 19px,
+      var(--wood-1) 26px),
+    var(--wood-1);
+  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.55);
+}
+
+.vignette {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+.table-header { text-align: center; position: relative; }
+
+.table-title {
+  font-size: clamp(1.8rem, 6vw, 3.4rem);
+  color: #ffe9c4;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+  letter-spacing: 0.04em;
+  margin-bottom: 0.6em;
+}
+
+.table-subtitle {
+  font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+  color: rgba(255, 236, 200, 0.85);
+  line-height: 1.5;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+/* --- Кнопки-конверты --- */
+
+.envelope-buttons {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(1.5rem, 5vw, 4rem);
+}
+
+.env-btn {
+  -webkit-tap-highlight-color: transparent;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 0.5rem;
+  transition: transform 0.25s ease;
+}
+
+.env-btn:hover, .env-btn:focus-visible { transform: translateY(-6px) scale(1.03); }
+.env-btn:active { transform: translateY(-2px) scale(0.98); }
+
+.env-btn__envelope {
+  position: relative;
+  width: clamp(150px, 34vw, 220px);
+  aspect-ratio: 16 / 11;
+  background: linear-gradient(160deg, #fdf3d9 0%, #f1dfb4 100%);
+  border-radius: 6px;
+  box-shadow:
+    0 14px 28px rgba(0, 0, 0, 0.45),
+    0 4px 8px rgba(0, 0, 0, 0.3),
+    inset 0 0 0 1px rgba(120, 80, 30, 0.25);
+}
+
+.env-btn__flap {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 55%;
+  background: linear-gradient(175deg, #f7e6bf 0%, #ecd49d 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  border-radius: 6px 6px 0 0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.env-btn__heart {
+  position: absolute;
+  top: 18%; left: 50%;
+  transform: translate(-50%, 0);
+  font-size: clamp(1.1rem, 3vw, 1.5rem);
+  color: var(--red);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+}
+
+.env-btn__label {
+  font-size: clamp(1.05rem, 3vw, 1.35rem);
+  font-weight: bold;
+  color: #ffe9c4;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+  text-align: center;
+}
+
+.env-btn__hint {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: rgba(255, 236, 200, 0.6);
+}
+
+.table-footer {
+  position: relative;
+  font-size: 0.9rem;
+  color: rgba(255, 236, 200, 0.55);
+  font-style: italic;
+}
+
+/* ============================================================
+   СЦЕНА 2 — ВСКРЫТИЕ КОНВЕРТА
+   ============================================================ */
+
+.scene--open {
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(120, 70, 30, 0.35), transparent 60%),
+    #241207;
+  overflow: hidden;
+  min-height: 175vh; /* запас для пролистывания: запускает вскрытие */
+}
+
+.open-stage {
+  position: sticky;
+  top: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+.envelope {
+  position: relative;
+  width: min(88vw, 520px);
+  aspect-ratio: 16 / 10.5;
+  perspective: 900px;
+}
+
+/* Тыл конверта */
+.envelope__back {
+  position: absolute; inset: 0;
+  background: linear-gradient(160deg, #f4e3ba 0%, #e3c98f 100%);
+  border-radius: 8px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+/* Письмо внутри */
+.envelope__letter {
+  position: absolute;
+  left: 4%; right: 4%;
+  top: 6%; bottom: 6%;
+  background: var(--paper);
+  border-radius: 4px;
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+  transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1);
+  z-index: 1;
+}
+
+.letter-inner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  text-align: center;
+  padding: 1em;
+}
+
+.letter-greeting {
+  font-size: clamp(1.1rem, 3.5vw, 1.5rem);
+  font-weight: bold;
+  color: var(--ink);
+}
+
+.letter-text {
+  font-size: clamp(0.85rem, 2.5vw, 1rem);
+  line-height: 1.55;
+  color: #6b5744;
+}
+
+.letter-scroll-hint {
+  margin-top: 0.4em;
+  font-size: 0.85rem;
+  color: #b08d5e;
+  animation: bounce-hint 1.6s ease-in-out infinite;
+}
+
+@keyframes bounce-hint {
+  0%, 100% { transform: translateY(0); opacity: 0.7; }
+  50% { transform: translateY(6px); opacity: 1; }
+}
+
+/* Карман конверта (передняя часть) */
+.envelope__pocket {
+  position: absolute; inset: 0;
+  background: linear-gradient(170deg, #efd9a8 0%, #dfc084 100%);
+  border-radius: 8px;
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+  box-shadow: inset 0 0 0 1px rgba(120, 80, 30, 0.2);
+  z-index: 2;
+}
+
+/* Крышка конверта */
+.envelope__flap {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 62%;
+  background: linear-gradient(175deg, #f7e6bf 0%, #ecd49d 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  border-radius: 8px 8px 0 0;
+  transform-origin: top center;
+  transition: transform 0.7s cubic-bezier(0.55, 0, 0.3, 1);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+  z-index: 3;
+}
+
+/* Сургучная печать */
+.envelope__wax-seal {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(48px, 12vw, 72px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 35% 30%, #e06a6a, #a33c3c 60%, #822c2c);
+  border-radius: 50%;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.4),
+    inset 0 2px 4px rgba(255, 255, 255, 0.25),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(1.2rem, 3vw, 1.7rem);
+  color: #ffd9d9;
+  z-index: 4;
+  transition: transform 0.5s ease, opacity 0.4s ease;
+}
+
+.envelope__wax-seal::after { content: "❤"; }
+
+/* --- Состояния анимации вскрытия --- */
+
+/* Печать треснула */
+.envelope.is-cracked .envelope__wax-seal {
+  transform: translate(-50%, -50%) scale(1.15) rotate(8deg);
+  opacity: 0;
+}
+
+/* Крышка открыта */
+.envelope.is-open .envelope__flap {
+  transform: rotateX(180deg);
+}
+
+/* Письмо выезжает */
+.envelope.is-open .envelope__letter {
+  transform: translateY(-46%);
+}
+
+/* Письмо летит вверх, конверт улетает вниз-вправо */
+.envelope.is-flown .envelope__letter {
+  transform: translateY(-110%) scale(1.35);
+  opacity: 0;
+  transition:
+    transform 0.85s cubic-bezier(0.45, 0, 0.8, 0.6),
+    opacity 0.85s ease-in;
+}
+
+.envelope.is-flown .envelope__flap {
+  transition-delay: 0s;
+}
+
+.envelope.is-flown .envelope__pocket,
+.envelope.is-flown .envelope__back,
+.envelope.is-flown .envelope__flap {
+  animation: envelope-fly 1.05s cubic-bezier(0.5, 0, 0.75, 0.5) forwards;
+}
+
+@keyframes envelope-fly {
+  0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(45vw, 90vh) rotate(18deg); opacity: 0; }
+}
+
+/* ============================================================
+   СЦЕНА 3 — БИЛЕТ СО СТИРАШКОЙ
+   ============================================================ */
+
+.scene--ticket {
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(120, 70, 30, 0.35), transparent 60%),
+    #241207;
+}
+
+.ticket-stage {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+.ticket {
+  width: min(92vw, 560px);
+  background: linear-gradient(170deg, #fff8e6 0%, #f5e9c8 100%);
+  border-radius: 14px;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(120, 80, 30, 0.2);
+  overflow: hidden;
+  animation: ticket-in 0.8s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+@keyframes ticket-in {
+  0% { transform: translateY(60px) scale(0.9); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.ticket__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.4rem;
+  background: linear-gradient(90deg, #a33c3c, #c94f4f);
+  color: #ffe9c4;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+}
+
+.ticket__brand { font-size: clamp(0.8rem, 2.5vw, 1rem); }
+.ticket__number { font-size: clamp(0.75rem, 2.2vw, 0.9rem); opacity: 0.9; }
+
+.ticket__body {
+  padding: clamp(1.2rem, 4vw, 2rem);
+  text-align: center;
+}
+
+.ticket__dedication {
+  font-size: clamp(1.15rem, 3.5vw, 1.5rem);
+  font-weight: bold;
+  color: var(--ink);
+  margin-bottom: 1.2rem;
+}
+
+.ticket__prize-title {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: #a33c3c;
+  font-weight: bold;
+  margin-bottom: 0.7rem;
+}
+
+/* --- Стираемая зона --- */
+
+.ticket__scratch-wrap {
+  position: relative;
+  width: 100%;
+  min-height: 110px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px dashed #c9a86a;
+  background: #fffbef;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ticket__prize {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  font-size: clamp(1.1rem, 3.5vw, 1.45rem);
+  font-weight: bold;
+  color: #a33c3c;
+  line-height: 1.4;
+}
+
+/* Появление приза после стирания */
+.ticket__prize.is-revealed {
+  animation: prize-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes prize-pop {
+  0%   { transform: scale(0.6); opacity: 0; }
+  60%  { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.scratch-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.scratch-canvas:active { cursor: grabbing; }
+
+.scratch-hint {
+  position: absolute;
+  bottom: 8px;
+  left: 0; right: 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: #fdf6e3;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.4s ease;
+}
+
+.scratch-hint.is-hidden { opacity: 0; }
+
+.ticket__note {
+  margin-top: 1.2rem;
+  font-size: 0.8rem;
+  color: #8a755c;
+  line-height: 1.5;
+  font-style: italic;
+}
+
+.ticket__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.4rem;
+  border-top: 2px dashed #c9a86a;
+  font-size: clamp(0.8rem, 2.2vw, 0.95rem);
+  color: #6b5744;
+  font-style: italic;
+}
+
+/* --- Кнопки --- */
+
+.ticket-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.btn {
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 0.75rem 1.6rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.btn--ghost {
+  background: transparent;
+  color: #ffe9c4;
+  border: 2px solid rgba(255, 233, 196, 0.5);
+}
+
+.btn--ghost:hover {
+  background: rgba(255, 233, 196, 0.12);
+  transform: translateY(-2px);
+}
+
+/* --- Адаптив --- */
+
+@media (max-width: 640px) {
+  .envelope-buttons { gap: 1.8rem; }
+  .ticket__footer { flex-direction: column; text-align: center; gap: 0.3rem; }
+}
