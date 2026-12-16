@@ -46,10 +46,12 @@
   var btnBack = document.getElementById("btnBack");
 
   var currentFamily = null;
+  var currentBtn = null; // кнопка-конверт, из которого прилетел текущий
   var session = 0;   // защита от «прострелов» таймеров после смены сцены
   var openState = 0; // 0 — конверт закрыт, 1 — открытка выехала, 2 — открытка перевернута
 
   var openHint = document.getElementById("openHint");
+  var btnHome = document.getElementById("btnHome");
 
   var scratch = null;     // текущее состояние стирашки (пересоздаётся на каждый билет)
 
@@ -70,6 +72,7 @@
       tableBusy = true;
       session++;
       currentFamily = FAMILIES[btn.dataset.family];
+      currentBtn = btn;
       openState = 0;
       setupEnvelope();
       takeEnvelope(btn);
@@ -89,6 +92,7 @@
     // Зато уже можно измерить, куда конверту нужно прилететь.
     sceneOpen.classList.add("is-preparing");
     sceneOpen.hidden = false;
+    btnHome.classList.add("is-hidden");
 
     var target = envelope.getBoundingClientRect();
 
@@ -125,6 +129,7 @@
       sceneTable.hidden = true;
       sceneTable.classList.remove("is-taking");
       btn.classList.remove("is-taking");
+      btnHome.classList.remove("is-hidden");
       tableBusy = false;
       // Покрытие стирашки рисуем заранее, до переворота: иначе приз
       // мелькает под прозрачным canvas во время анимации
@@ -132,27 +137,111 @@
     }, 1050);
   }
 
-  function resetTable() {
-    sceneTable.classList.remove("is-taking");
-    document.querySelectorAll(".env-btn").forEach(function (b) {
-      b.classList.remove("is-taking");
+  /* Реверс перелёта: двойник летит от конверта сцены вскрытия обратно
+     на место конверта на столе и подменяется настоящим. Стол в это время
+     проявляется из тумана (is-taking → его снятие даёт fade-in декораций).
+     Доступно, только пока конверт ещё не вскрыт */
+  function putEnvelopeBack(btn) {
+    var token = session;
+    var env = btn.querySelector(".env-btn__envelope");
+
+    // Конверт сцены исчезает — на его месте мгновенно возникает двойник
+    sceneOpen.classList.add("is-preparing");
+    btnHome.classList.add("is-hidden");
+
+    // Слот конверта на столе пустует во время обратного полёта,
+    // декорации стола стартуют скрытыми и проявятся после старта полёта
+    btn.classList.add("is-taking");
+    sceneTable.classList.add("is-taking");
+    sceneTable.hidden = false;
+
+    // Замерять слот можно только после показа стола: у display:none
+    // getBoundingClientRect возвращает нули
+    var slot = env.getBoundingClientRect();
+    var from = envelope.getBoundingClientRect();
+
+    var ghost = env.cloneNode(true);
+    ghost.classList.add("env-btn__envelope--ghost");
+    ghost.style.left = from.left + "px";
+    ghost.style.top = from.top + "px";
+    ghost.style.width = from.width + "px";
+    ghost.style.height = from.height + "px";
+    document.body.appendChild(ghost);
+
+    // Со следующего кадра: стол проявляется, двойник летит в слот
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        sceneTable.classList.remove("is-taking");
+        ghost.style.left = slot.left + "px";
+        ghost.style.top = slot.top + "px";
+        ghost.style.width = slot.width + "px";
+        ghost.style.height = slot.height + "px";
+      });
     });
-    document.querySelectorAll(".env-btn__envelope--ghost").forEach(function (g) {
-      g.remove();
-    });
+
+    // Двойник приземлился: настоящий конверт проявляется ПОД ним
+    // (пиксель в пиксель, переход невидим), затем двойник убираем
+    setTimeout(function () {
+      if (token === session) btn.classList.remove("is-taking");
+      setTimeout(function () {
+        ghost.remove();
+        if (token !== session) return;
+        sceneOpen.hidden = true;
+        sceneOpen.classList.remove("is-preparing");
+        // is-hidden с кнопки НЕ снимаем: мы на столе, кнопка нужна
+        // только на сцене вскрытия и появится при следующем перелёте
+        tableBusy = false;
+      }, 500); // столько же, сколько fade-in кнопки
+    }, 1050);
   }
 
-  btnBack.addEventListener("click", function (e) {
-    e.stopPropagation(); // клик по кнопке не должен переворачивать открытку обратно
+  /* «Назад» на сцене вскрытия: работает, только пока конверт не вскрыт —
+     после вскрытия возврат уже с билета (кнопка на самом билете) */
+  btnHome.addEventListener("click", function () {
+    if (openState !== 0 || tableBusy || !currentBtn) return;
+    tableBusy = true;
     session++;
+    var btn = currentBtn;
     currentFamily = null;
+    currentBtn = null;
     openState = 0;
     scratch = null;
-    envelope.classList.remove("is-cracked", "is-open", "is-flipped", "is-rising");
-    openHint.style.opacity = "";
-    sceneOpen.classList.remove("is-preparing");
-    resetTable();
-    showScene(sceneTable);
+    putEnvelopeBack(btn);
+  });
+
+  /* «Назад» с билета: полный реверс. Открытка крутится обратно лицевой
+     стороной → прыгает в конверт → конверт восстанавливается вокруг неё
+     (карман и задник проявляются, крышка закрывается, печать встаёт
+     на место) → целым конвертом летит назад на стол */
+  btnBack.addEventListener("click", function (e) {
+    e.stopPropagation(); // клик по кнопке не должен переворачивать открытку обратно
+    if (tableBusy || openState !== 2) return;
+    tableBusy = true;
+    session++;
+    var token = session;
+    var btn = currentBtn;
+    currentFamily = null;
+    currentBtn = null;
+    openState = 0;
+    scratch = null;
+    btnHome.classList.add("is-hidden");
+
+    // Акт 1: снять переворот — открытка разворачивается лицевой стороной (0.8s)
+    envelope.classList.remove("is-flipped");
+
+    // Акт 2: открытка опускается в конверт (0.6s), одновременно конверт
+    // восстанавливается: задник/карман проявляются, крышка закрывается (0.7s),
+    // печать возвращается на место
+    setTimeout(function () {
+      if (token !== session) return;
+      envelope.classList.remove("is-rising", "is-open", "is-cracked");
+    }, 850);
+
+    // Акт 3: конверт цел — знакомый обратный перелёт к слоту на столе
+    setTimeout(function () {
+      if (token !== session) return;
+      putEnvelopeBack(btn);
+    }, 1600);
   });
 
   /* ============================================================
@@ -176,7 +265,7 @@
   }
 
   envelope.addEventListener("click", function () {
-    if (sceneOpen.hidden || !currentFamily) return;
+    if (sceneOpen.hidden || !currentFamily || tableBusy) return;
     if (openState === 0) playOpenAnimation();
     else if (openState === 1) playFlipAnimation();
   });
@@ -186,6 +275,7 @@
     var token = session;
 
     envelope.classList.add("is-cracked"); // печать треснула
+    btnHome.classList.add("is-hidden"); // назад — уже только с билета
 
     setTimeout(function () {
       if (token !== session) return;
