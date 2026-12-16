@@ -1,0 +1,40 @@
+name: Переключить Pages на new-year-theme (7 января 08:00 МСК)
+
+on:
+  schedule:
+    # Cron в UTC! МСК = UTC+3.
+    # Основной запуск: 7 января 04:55 UTC = 07:55 МСК — за 5 минут до
+    # назначанного времени, чтобы к 08:00 МСК новая тема уже была опубликована.
+    - cron: "55 4 7 1 *"
+    # Страховки от опоздания/потери запуска шедулером GitHub:
+    # 05:55 UTC = 08:55 МСК и 09:55 UTC = 12:55 МСК.
+    # Guard внутри скрипта делает повторные запуски безвредными.
+    - cron: "55 5 7 1 *"
+    - cron: "55 9 7 1 *"
+  workflow_dispatch: {}   # ручной запуск из вкладки Actions — переключит СРАЗУ
+
+permissions:
+  pages: write      # право менять настройки GitHub Pages
+  contents: read
+
+jobs:
+  flip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Сменить источник Pages на new-year-theme
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          REPO="${{ github.repository }}"
+          CURRENT="$(gh api "repos/$REPO/pages" --jq '.source.branch // empty' 2>/dev/null || echo '')"
+          echo "Pages сейчас из ветки: ${CURRENT:-<не настроен>}"
+          if [ "$CURRENT" = "new-year-theme" ]; then
+            echo "Уже переключено — выходим без изменений"
+            exit 0
+          fi
+          printf '{"source":{"branch":"new-year-theme","path":"/"}}' \
+            | gh api -X PUT "repos/$REPO/pages" -H "Content-Type: application/json" --input -
+          # пнуть сборку, если смена источника не запустила её сама
+          gh api -X POST "repos/$REPO/pages/builds" >/dev/null || true
+          echo "Готово: Pages теперь из new-year-theme"
