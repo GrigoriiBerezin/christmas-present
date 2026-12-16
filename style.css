@@ -24,18 +24,47 @@ html, body {
   overflow: hidden;
 }
 
+/* Общий фон всех сцен: небо, сугроб внизу и виньетка живут на body,
+   поэтому между сценами фон не меняется вообще */
 body {
   font-family: "Georgia", "Times New Roman", serif;
   color: var(--ice);
-  background: var(--night-1);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(150, 190, 255, 0.18), transparent 60%),
+    linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 55%, #1c3f70 100%);
+  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.55);
 }
 
+/* Сугроб внизу экрана */
+body::before {
+  content: "";
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: 16vh;
+  background: linear-gradient(to top, rgba(235, 245, 255, 0.85), rgba(235, 245, 255, 0) 100%);
+  pointer-events: none;
+  z-index: 2; /* поверх сцен: сугроб прикрывает низ содержимого */
+}
+
+/* Виньетка по краям */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(0, 10, 30, 0.55) 100%);
+  pointer-events: none;
+  z-index: 2; /* поверх сцен: виньетка затемняет края содержимого */
+}
+
+/* Сцены лежат друг на друге, а не друг под другом: во время перелёта
+   конверта видны обе сразу, и показ второй сцены ничего не сдвигает.
+   Раньше сцены шли в потоке: открытая сцена рендерилась НИЖЕ окна,
+   конверт-цель замерялся за экраном, и двойник улетал вниз */
 .scene {
-  height: 100vh;
-  height: 100svh;
-  position: relative;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   overflow: hidden;
-  transition: opacity 0.55s ease;
 }
 
 [hidden] { display: none !important; }
@@ -174,27 +203,6 @@ body {
   justify-content: center;
   gap: clamp(1.5rem, 5vh, 3.5rem);
   padding: clamp(1rem, 4vw, 3rem);
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(150, 190, 255, 0.18), transparent 60%),
-    linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 55%, #1c3f70 100%);
-  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.55);
-}
-
-/* Снежный сугроб внизу сцены */
-.table-surface::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 16vh;
-  background: linear-gradient(to top, rgba(235, 245, 255, 0.85), rgba(235, 245, 255, 0) 100%);
-  pointer-events: none;
-}
-
-.vignette {
-  position: absolute; inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(0, 10, 30, 0.55) 100%);
 }
 
 .table-header { text-align: center; position: relative; z-index: 2; }
@@ -237,41 +245,85 @@ body {
   align-items: center;
   gap: 1.1rem;
   padding: 0.5rem;
-  transition: transform 0.25s ease;
+  transition: transform 0.25s ease, opacity 0.5s ease;
 }
 
 .env-btn:hover, .env-btn:focus-visible { transform: translateY(-6px) scale(1.03); }
 .env-btn:active { transform: translateY(-2px) scale(0.98); }
 
+/* Внешне — точная копия закрытого конверта из сцены вскрытия
+   (тот же задник, карман, крышка и печать), поэтому в конце
+   перелёта подмена на настоящий конверт незаметна */
 .env-btn__envelope {
   position: relative;
   width: clamp(150px, 34vw, 220px);
-  aspect-ratio: 16 / 11;
-  background: linear-gradient(160deg, #c04444 0%, #8f2626 100%);
-  border-radius: 6px;
-  box-shadow:
-    0 14px 28px rgba(0, 0, 0, 0.45),
-    0 4px 8px rgba(0, 0, 0, 0.3),
-    inset 0 0 0 1px rgba(255, 220, 160, 0.25);
+  aspect-ratio: 16 / 10.5;
+  background: linear-gradient(160deg, #a83232 0%, #7d1f1f 100%);
+  border-radius: 8px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
 }
+
+.env-btn__pocket {
+  position: absolute; inset: 0;
+  background: linear-gradient(170deg, #b84040 0%, #8f2626 100%);
+  border-radius: 8px;
+  clip-path: polygon(0 0, 50% 30%, 100% 0, 100% 100%, 0 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 220, 160, 0.3);
+}
+
+.env-btn__pocket::before,
+.env-btn__pocket::after {
+  content: "❄";
+  position: absolute;
+  color: rgba(255, 240, 220, 0.4);
+  font-size: clamp(1rem, 3vw, 1.5rem);
+  pointer-events: none;
+}
+
+.env-btn__pocket::before { bottom: 8%; left: 10%; }
+.env-btn__pocket::after  { bottom: 12%; right: 12%; }
 
 .env-btn__flap {
   position: absolute;
   top: 0; left: 0; right: 0;
-  height: 55%;
-  background: linear-gradient(175deg, #d15555 0%, #a03030 100%);
+  height: 62%;
+  background: linear-gradient(175deg, #c94f4f 0%, #9c3030 100%);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
-  border-radius: 6px 6px 0 0;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
 }
 
-.env-btn__heart {
+.env-btn__seal {
   position: absolute;
-  top: 18%; left: 50%;
-  transform: translate(-50%, 0);
-  font-size: clamp(1.1rem, 3vw, 1.5rem);
-  color: var(--gold);
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4));
+  top: 46%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 13.85%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 35% 30%, #f5df9a, #d9ae45 60%, #a8822a);
+  border-radius: 50%;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.4),
+    inset 0 2px 4px rgba(255, 255, 255, 0.35),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--red-dark);
+}
+
+.env-btn__seal svg { width: 52%; height: 52%; }
+
+/* Клон-двойник конверта, летящий со стола к сцене вскрытия */
+.env-btn__envelope--ghost {
+  position: fixed;
+  margin: 0;
+  z-index: 50;
+  pointer-events: none;
+  transition:
+    left 0.9s cubic-bezier(0.4, 0.05, 0.2, 1),
+    top 0.9s cubic-bezier(0.4, 0.05, 0.2, 1),
+    width 0.9s cubic-bezier(0.4, 0.05, 0.2, 1),
+    height 0.9s cubic-bezier(0.4, 0.05, 0.2, 1);
 }
 
 .env-btn__label {
@@ -280,12 +332,6 @@ body {
   color: var(--ice);
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
   text-align: center;
-}
-
-.env-btn__hint {
-  font-size: 0.85rem;
-  font-style: italic;
-  color: rgba(234, 243, 255, 0.55);
 }
 
 .table-footer {
@@ -299,12 +345,6 @@ body {
 /* ============================================================
    СЦЕНА 2 — ВСКРЫТИЕ КОНВЕРТА
    ============================================================ */
-
-.scene--open {
-  background:
-    radial-gradient(ellipse at 50% 30%, rgba(150, 190, 255, 0.14), transparent 60%),
-    linear-gradient(180deg, #081426 0%, #12294e 100%);
-}
 
 .open-stage {
   height: 100%;
@@ -333,11 +373,15 @@ body {
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
 }
 
-/* Открытка внутри конверта */
+/* Открытка внутри конверта. Вставлена «в глубину»: сдвиг на 6% вниз
+   прячет её за карман, из прорези под крышкой торчит только верхушка.
+   z-index: 1 — за карманом (2) и крышкой (3), поэтому до выпрыгивания
+   открытка не может оказаться на переднем плане */
 .envelope__letter {
   position: absolute;
   left: 4%; right: 4%;
   top: 6%; bottom: 6%;
+  transform: translateY(6%);
   border-radius: 6px;
   transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1);
   z-index: 1;
@@ -401,13 +445,6 @@ body {
   color: #5c4a35;
 }
 
-.letter-scroll-hint {
-  margin-top: 0.4em;
-  font-size: 0.85rem;
-  color: #a8863e;
-  animation: bounce-hint 1.6s ease-in-out infinite;
-}
-
 @keyframes bounce-hint {
   0%, 100% { transform: translateY(0); opacity: 0.7; }
   50% { transform: translateY(6px); opacity: 1; }
@@ -418,7 +455,9 @@ body {
   position: absolute; inset: 0;
   background: linear-gradient(170deg, #b84040 0%, #8f2626 100%);
   border-radius: 8px;
-  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+  /* Рот конверта (верхний V-вырез) неглубокий: когда крышка открыта,
+     из прорези торчит только верхушка открытки, а не полкарты */
+  clip-path: polygon(0 0, 50% 30%, 100% 0, 100% 100%, 0 100%);
   box-shadow: inset 0 0 0 1px rgba(255, 220, 160, 0.3);
   z-index: 2;
 }
@@ -450,13 +489,15 @@ body {
   z-index: 3;
 }
 
-/* Сургучная печать — золотая, с сердцем */
+/* Сургучная печать — золотая, с сердцем.
+   Ширина задана в % от конверта: печать растёт вместе с ним
+   и совпадает с печатью мини-конверта на столе */
 .envelope__wax-seal {
   position: absolute;
   top: 46%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: clamp(48px, 12vw, 72px);
+  width: 13.85%;
   aspect-ratio: 1;
   background: radial-gradient(circle at 35% 30%, #f5df9a, #d9ae45 60%, #a8822a);
   border-radius: 50%;
@@ -467,13 +508,15 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(1.2rem, 3vw, 1.7rem);
   color: var(--red-dark);
   z-index: 4;
-  transition: transform 0.5s ease, opacity 0.4s ease;
+  transition: transform 0.6s cubic-bezier(0.34, 1.2, 0.64, 1), opacity 0.5s ease;
 }
 
-.envelope__wax-seal::after { content: "❤"; }
+.envelope__wax-seal svg {
+  width: 52%;
+  height: 52%;
+}
 
 .open-hint {
   font-size: 0.95rem;
@@ -482,7 +525,8 @@ body {
   animation: bounce-hint 1.8s ease-in-out infinite;
 }
 
-/* --- Выбор конверта на столе: всё остальное тает, выбранный летит в центр --- */
+/* --- Выбор конверта на столе: всё остальное тает, выбранный конверт
+       растворяется на месте — летит его клон-двойник --- */
 
 .scene--table.is-taking .table-header,
 .scene--table.is-taking .table-footer,
@@ -493,8 +537,20 @@ body {
 }
 
 .env-btn.is-taking {
-  transition: transform 0.85s cubic-bezier(0.34, 1.2, 0.64, 1);
-  z-index: 5;
+  opacity: 0;
+}
+
+/* --- Сцена вскрытия во время перелёта конверта: её конверт и подсказка
+       спрятаны, клики сцена не ловит, пока конверт не прилетел --- */
+
+.scene--open.is-preparing .envelope,
+.scene--open.is-preparing .open-hint {
+  opacity: 0;
+  animation: none;
+}
+
+.scene--open.is-preparing {
+  pointer-events: none;
 }
 
 /* --- Состояния анимации вскрытия --- */
@@ -513,30 +569,55 @@ body {
   transition: opacity 0.3s ease;
 }
 
-/* Крышка открыта */
+/* Крышка открыта: складывается назад и затем растворяется.
+   Opacity: 0 объявлена именно здесь — раньше её не было, и крышка
+   после поворота навсегда оставалась висеть над конвертом «панелью» */
 .envelope.is-open .envelope__flap {
   transform: rotateX(180deg);
+  opacity: 0;
+  transition: transform 0.7s cubic-bezier(0.4, 0.05, 0.2, 1),
+              opacity 0.5s ease 0.75s;
 }
 
-/* Открытка выезжает из конверта и остаётся по центру экрана */
-.envelope.is-open .envelope__letter {
+/* Открытка выпрыгивает из конверта. Класс вешает JS через 0.7с после
+   is-open — когда крышка легла. До этого момента открытка сидит за
+   карманом (z-index: 1) с торчащей из прорези верхушкой; z-index: 5
+   вместе с анимацией применяется только здесь — раньше он вставал
+   в силу мгновенно с is-open, и открытка перекрывала конверт
+   ещё до того, как крышка начинала открываться */
+.envelope.is-rising .envelope__letter {
   z-index: 5;
-  animation: letter-out 1s cubic-bezier(0.34, 1.1, 0.64, 1) 0.35s forwards;
+  animation: letter-out 1.15s ease forwards;
 }
 
+/* Старт — из вставленного положения (translateY(6%), совпадает
+   с покоем в .envelope__letter), прыжок вверх с лёгким перелётом,
+   затем спокойная посадка над растворяющимся конвертом */
 @keyframes letter-out {
-  0%   { transform: translateY(0); }
-  45%  { transform: translateY(-46%); }
-  100% { transform: translateY(-5%); }
+  0% {
+    transform: translateY(6%);
+    animation-timing-function: cubic-bezier(0.35, 0.55, 0.45, 1);
+  }
+  45% {
+    transform: translateY(-52%);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  62% {
+    transform: translateY(-48%);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  100% {
+    transform: translateY(-5%);
+  }
 }
 
-/* Конверт растворяется, когда открытка его покинула */
+/* Конверт растворяется, когда открытка его покинула.
+   Крышку держим отдельно — см. комментарий в её правиле выше */
 .envelope.is-open .envelope__back,
 .envelope.is-open .envelope__pocket,
-.envelope.is-open .envelope__flap,
 .envelope.is-open .envelope__wax-seal {
   opacity: 0;
-  transition: opacity 0.55s ease 0.75s;
+  transition: opacity 0.8s ease 1.05s;
 }
 
 /* Клик 2: открытка разворачивается билетом к зрителю, размер не меняется */

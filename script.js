@@ -62,43 +62,83 @@
     scene.hidden = false;
   }
 
-  var tableBusy = false; // идёт анимация «взятия» конверта со стола
+  var tableBusy = false; // идёт перелёт конверта со стола
 
   document.querySelectorAll(".env-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
       if (tableBusy) return;
       tableBusy = true;
       session++;
-      var family = FAMILIES[btn.dataset.family];
-      takeEnvelope(btn, function () {
-        tableBusy = false;
-        currentFamily = family;
-        openState = 0;
-        setupEnvelope();
-        showScene(sceneOpen);
-      });
+      currentFamily = FAMILIES[btn.dataset.family];
+      openState = 0;
+      setupEnvelope();
+      takeEnvelope(btn);
     });
   });
 
-  /* Выбранный конверт летит в центр экрана и увеличивается,
-     остальное наполнение стола растворяется */
-  function takeEnvelope(btn, done) {
-    var r = btn.getBoundingClientRect();
-    var dx = window.innerWidth / 2 - (r.left + r.width / 2);
-    var dy = window.innerHeight / 2 - (r.top + r.height / 2);
+  /* Конверт со стола летит и вырастает ровно до места, где его уже
+     ждёт «настоящий» конверт сцены вскрытия, и подменяется им без
+     скачка. Летит клон-двойник: оригинал остаётся на столе и тает,
+     поэтому раскладка стола не меняется и соседний конверт не дёргается */
+  function takeEnvelope(btn) {
+    var token = session;
+    var env = btn.querySelector(".env-btn__envelope");
+
+    // Сцена вскрытия показывается сразу — фон общий, а её конверт
+    // спрятан классом is-preparing, так что внешне ничего не меняется.
+    // Зато уже можно измерить, куда конверту нужно прилететь.
+    sceneOpen.classList.add("is-preparing");
+    sceneOpen.hidden = false;
+
+    var target = envelope.getBoundingClientRect();
+
+    var r = env.getBoundingClientRect();
+    var ghost = env.cloneNode(true);
+    ghost.classList.add("env-btn__envelope--ghost");
+    ghost.style.left = r.left + "px";
+    ghost.style.top = r.top + "px";
+    ghost.style.width = r.width + "px";
+    ghost.style.height = r.height + "px";
+    document.body.appendChild(ghost);
 
     sceneTable.classList.add("is-taking");
     btn.classList.add("is-taking");
-    btn.style.transform = "translate(" + dx + "px, " + dy + "px) scale(1.5)";
 
-    setTimeout(done, 950);
+    // Стартуем со следующего кадра, чтобы браузер зафиксировал
+    // исходные координаты клона до анимации
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        ghost.style.left = target.left + "px";
+        ghost.style.top = target.top + "px";
+        ghost.style.width = target.width + "px";
+        ghost.style.height = target.height + "px";
+      });
+    });
+
+    setTimeout(function () {
+      ghost.remove();
+      if (token !== session) return;
+      // Двойник долетел — включаем настоящий конверт на его месте.
+      // 1050мс чуть больше перехода 0.9с (стартованного на кадр позже):
+      // даём двойнику полностью приземлиться, иначе подмена срежет анимацию
+      sceneOpen.classList.remove("is-preparing");
+      sceneTable.hidden = true;
+      sceneTable.classList.remove("is-taking");
+      btn.classList.remove("is-taking");
+      tableBusy = false;
+      // Покрытие стирашки рисуем заранее, до переворота: иначе приз
+      // мелькает под прозрачным canvas во время анимации
+      initScratch();
+    }, 1050);
   }
 
   function resetTable() {
     sceneTable.classList.remove("is-taking");
     document.querySelectorAll(".env-btn").forEach(function (b) {
       b.classList.remove("is-taking");
-      b.style.transform = "";
+    });
+    document.querySelectorAll(".env-btn__envelope--ghost").forEach(function (g) {
+      g.remove();
     });
   }
 
@@ -108,8 +148,9 @@
     currentFamily = null;
     openState = 0;
     scratch = null;
-    envelope.classList.remove("is-cracked", "is-open", "is-flipped");
+    envelope.classList.remove("is-cracked", "is-open", "is-flipped", "is-rising");
     openHint.style.opacity = "";
+    sceneOpen.classList.remove("is-preparing");
     resetTable();
     showScene(sceneTable);
   });
@@ -119,7 +160,7 @@
      ============================================================ */
 
   function setupEnvelope() {
-    envelope.classList.remove("is-cracked", "is-open", "is-flipped");
+    envelope.classList.remove("is-cracked", "is-open", "is-flipped", "is-rising");
     letterGreeting.textContent = currentFamily.greeting;
     openHint.textContent = "Нажмите на конверт, чтобы вскрыть его";
     openHint.style.opacity = "";
@@ -148,24 +189,27 @@
 
     setTimeout(function () {
       if (token !== session) return;
-      envelope.classList.add("is-open");  // крышка открылась, открытка выехала
+      envelope.classList.add("is-open");  // крышка открывается, из прорези видна верхушка открытки
       openHint.textContent = "Нажмите на открытку, чтобы перевернуть её";
-    }, 450);
+    }, 550); // даём печати почти отлететь, прежде чем крышка тронется
+
+    // Крышка легла (0.55с + 0.7с) — теперь открытка выпрыгивает:
+    // класс is-rising поднимает её z-index над конвертом и запускает анимацию
+    setTimeout(function () {
+      if (token !== session) return;
+      envelope.classList.add("is-rising");
+    }, 1250);
   }
 
   function playFlipAnimation() {
     openState = 2;
-    var token = session;
 
     envelope.classList.add("is-flipped"); // открытка разворачивается билетом к зрителю
     openHint.style.opacity = "0";
 
-    // Полоску готовим после того, как открытка доросла до полного размера:
-    // canvas отмеряется по фактическим габаритам
-    setTimeout(function () {
-      if (token !== session) return;
-      initScratch();
-    }, 1000);
+    // Покрытие уже нарисовано в initScratch при входе в сцену —
+    // страховка на случай, если его вдруг нет
+    if (!scratch) initScratch();
   }
 
   /* ---------- Стираемая полоска ---------- */
@@ -326,7 +370,7 @@
   }
 
   canvas.addEventListener("mousedown", function (e) {
-    if (!scratch || scratch.finished) return;
+    if (!scratch || scratch.finished || openState !== 2) return;
     scratch.dragging = true;
     scratch.lastX = scratch.lastY = null;
     var p = pointerPos(e);
@@ -352,7 +396,7 @@
   });
 
   canvas.addEventListener("touchstart", function (e) {
-    if (!scratch || scratch.finished) return;
+    if (!scratch || scratch.finished || openState !== 2) return;
     scratch.dragging = true;
     scratch.lastX = scratch.lastY = null;
     var p = pointerPos(e);
